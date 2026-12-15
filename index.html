@@ -45,7 +45,7 @@ h1{font-size:44px;line-height:1.05;margin:8px 0 6px;font-weight:700;letter-spaci
 .fb.show{display:block}
 .fb.ok{background:var(--okbg);color:var(--ok)}
 .fb.no{background:var(--badbg);color:var(--bad)}
-.fb p{margin:0 0 12px;font-size:16px;line-height:1.45}
+.fb p{margin:0 0 12px;font-size:16px;line-height:1.45}.fb.no{position:sticky;bottom:12px;box-shadow:0 6px 24px rgba(0,0,0,.22)}
 .fb strong{font-size:18px}
 .go{width:100%;background:var(--blue);color:var(--onblue);border-radius:14px;padding:15px;font-size:17px;font-weight:700}
 .res{text-align:center;padding-top:30px}
@@ -130,6 +130,11 @@ var P={unlocked:1,stars:{},timer:true};
 try{var s=localStorage.getItem("ruraqam3");if(s)P=JSON.parse(s);else{var o=JSON.parse(localStorage.getItem("ruraqam2")||"null");if(o){P.timer=o.timer!==false;P.sound=o.sound;P.st=o.st}}}catch(e){}
 function save(){try{localStorage.setItem("ruraqam3",JSON.stringify(P))}catch(e){}}
 var app=document.getElementById("app"),G=null,iv=null;
+var scr="home",PAR=null,NAV=0;
+function push(){try{history.pushState({d:NAV+1},"");NAV++}catch(e){}}
+function up(){if(NAV>0)history.back();else if(PAR){var f=PAR;PAR=null;f()}else home()}
+try{history.replaceState({d:0},"")}catch(e){}
+window.addEventListener("popstate",function(e){var d=(e.state&&e.state.d)||0;if(d>=NAV)return;NAV=d;var f=PAR;PAR=null;if(f)f();else home()});
 var CFN=["A1","A1","A1","A2","A2","A2","B1","B1","B2","C1"];
 var RKN=[{n:"A0",t:"Boshlovchi (A0)",need:0},{n:"A1",t:"Boshlang‘ich (A1)",need:3},{n:"A2",t:"Elementar (A2)",need:6},{n:"B1",t:"O‘rta (B1)",need:8},{n:"B2",t:"O‘rta-yuqori (B2)",need:9},{n:"C1",t:"Ilg‘or (C1)",need:10}];
 function done(){var c=0;while(c<LV.length&&S().stars[c])c++;return c}
@@ -160,18 +165,19 @@ return h+'<small class="dis">Rasmiy test emas, taxminiy ko‘rsatkich.</small></
 function accCard(){var a=S().all?Math.round(S().ok/S().all*100):null;return '<div class="acc"><div class="ah"><b>Umumiy aniqlik</b><b>'+(a===null?'—':a+'%')+'</b></div><div class="bar"><i style="width:'+(a||0)+'%"></i></div></div>'}
 function stars(k){var v=S().stars[k]||0;return v?"★".repeat(v)+"☆".repeat(3-v):""}
 function home(){
-clearInterval(iv);
+scr="home";PAR=null;clearInterval(iv);
 var h=tabs()+'<h1>'+({num:"Числа",verb:"Глаголы",phr:"Фразы",gen:"Падежи",pro:"Местоимения",cmb:"Словосочетания",lis:"Аудирование"})[MODE]+'</h1><p class="sub">'+({num:"Rus raqamlarini",verb:"Rus fe‘llarini",phr:"Kundalik gaplarni",gen:"Rus tilida padejlarni",pro:"Rus olmoshlarini",lis:"Rus raqamlarini faqat eshitib",cmb:"Rus so‘z birikmalarini"})[MODE]+' '+LV.length+' bosqichda o‘rganing. Xato qilgan yoki ulgurmagan savollaringiz qayta so‘raladi.</p>'+rank()+overall()+'<button class="tg'+(P.timer?'':' off')+'" id="tg" aria-label="Taymer">⏱</button><button class="tg" id="sg" aria-label="Ovoz">'+(P.sound===false?'🔇':'🔊')+'</button>'+stPill()+'<div class="stinfo" id="stinfo" hidden></div>';
 LV.forEach(function(l,i){var open=i<S().unlocked;
 h+='<button class="lv" data-i="'+i+'"'+(open?'':' disabled')+'><span class="badge">'+(open?(i+1):'🔒')+'</span><span><b>'+l.n+'<em class="cf">'+CF[i]+'</em></b><small>'+l.d+'<i>'+l.c+' savol · '+l.k+' variant'+((MODE==="num"&&l.tier)||MODE==="lis"?' · 🎧':'')+(P.timer?' · '+l.t+' soniya':'')+'</i></small></span><span class="stars">'+stars(i)+(S().acc&&S().acc[i]!=null?'<small class="pc">'+S().acc[i]+'% to‘g‘ri</small>':'')+'</span></button>'});
 app.innerHTML=h;
-app.querySelectorAll(".tab").forEach(function(b){b.onclick=function(){if(b.dataset.m==="chat")return chatHome();setMode(b.dataset.m);home()}});
+app.querySelectorAll(".tab").forEach(function(b){b.onclick=function(){if(b.dataset.m==="chat"){push();return chatHome()}setMode(b.dataset.m);home()}});
 document.getElementById("tg").onclick=function(){P.timer=!P.timer;save();home()};
 document.getElementById("sk").onclick=function(){var e=document.getElementById("stinfo");e.hidden=!e.hidden;e.textContent=stInfo()};
 document.getElementById("sg").onclick=function(){P.sound=(P.sound===false);save();if(P.sound===false)try{speechSynthesis.cancel()}catch(e){}home()};
 app.querySelectorAll(".lv").forEach(function(b){b.onclick=function(){start(+b.dataset.i)}});
 }
 function start(i){
+if(scr==="home")push();scr="quiz";PAR=home;
 var l=LV[i],q=[];
 if(MODE!=="num"&&MODE!=="lis"){q=vstart(l)}else if(l.r){q=uniq(l,l.c,l.r).map(function(n){return{n:n,dir:Math.random()<(l.tier===2?.3:.5)?0:1}})}
 else{var base=shuf(l.pool||rng(l.min,l.max,l.st)),L=base.length;
@@ -201,7 +207,7 @@ var h='<div class="top"><button class="x" id="back" aria-label="Chiqish">✕</bu
 o.forEach(function(x){h+='<button class="opt" data-n="'+x+'">'+otxt(x,q,l)+'</button>'});
 h+='</div><div class="fb" id="fb"></div>';
 app.innerHTML=h;
-document.getElementById("back").onclick=home;
+document.getElementById("back").onclick=up;
 var sn=document.getElementById("snd");sn.onclick=function(){P.sound=(P.sound===false);save();sn.textContent=P.sound===false?"🔇":"🔊";if(P.sound===false)try{speechSynthesis.cancel()}catch(e){}};
 var sp=document.getElementById("sp");if(sp){sp.onclick=function(){say(w,1)};say(w,MODE==="lis")}
 app.querySelectorAll(".opt").forEach(function(b){b.onclick=function(){pick(b)}});
@@ -219,12 +225,13 @@ app.querySelectorAll(".opt").forEach(function(x){x.disabled=true;if(+x.dataset.n
 G.q.shift();
 var l=LV[G.i],ans=atxt(q,l);
 if(right){G.done++;fb.className="fb show ok";fb.innerHTML='<p><strong>To‘g‘ri!</strong> '+ans+'</p>'}
-else{if(b)b.classList.add("no");G.miss++;G.q.push({n:q.n,dir:MODE==="lis"?1:1-q.dir,retry:true});fb.className="fb show no";fb.innerHTML='<p><strong>'+(b?'Xato.':'Vaqt tugadi.')+'</strong> To‘g‘ri javob: '+ans+'<br>Bu savol yana takrorlanadi.</p>'}
+else{if(b)b.classList.add("no");G.miss++;G.q.push({n:q.n,dir:MODE==="lis"?1:1-q.dir,retry:true});fb.className="fb show no";fb.innerHTML='<p><strong>'+(b?'Xato.':'Vaqt tugadi.')+'</strong> To‘g‘ri javob: '+ans+'<br>Bu savol yana takrorlanadi.</p><button class="go" id="nx">Keyingisi</button>'}
 
 if(MODE!=="num"||q.dir===0)say(stext(q,l));
-var g=G,tm;function go(){clearTimeout(tm);if(G===g&&document.getElementById("fb")===fb)ask()}tm=setTimeout(go,right?400:2500);fb.onclick=go;
+var g=G,tm;function go(){clearTimeout(tm);if(G===g&&document.getElementById("fb")===fb)ask()}if(right){tm=setTimeout(go,400);fb.onclick=go}else{var nx=document.getElementById("nx");if(nx)nx.onclick=go;try{fb.scrollIntoView({block:"nearest",behavior:"smooth"})}catch(e){}}
 }
 function finish(){
+scr="result";PAR=home;
 var s=G.miss===0?3:G.miss<=3?2:1,i=G.i;
 if((S().stars[i]||0)<s)S().stars[i]=s;var acc=Math.round(G.total/(G.total+G.miss)*100);S().ok=(S().ok||0)+G.total;S().all=(S().all||0)+G.total+G.miss;S().acc=S().acc||{};if((S().acc[i]||0)<acc)S().acc[i]=acc;
 if(i+1<LV.length&&S().unlocked<i+2)S().unlocked=i+2;
@@ -236,7 +243,7 @@ h+='<button class="go alt" id="r">Qayta o‘ynash</button><button class="go alt"
 app.innerHTML=h;
 var n=document.getElementById("n");if(n)n.onclick=function(){start(i+1)};
 document.getElementById("r").onclick=function(){start(i)};
-document.getElementById("h").onclick=home;
+document.getElementById("h").onclick=up;
 }
 var MODE,LV,CF,RK;
 var PR=["Я","Ты","Он / она","Мы","Вы","Они"];
@@ -456,22 +463,22 @@ var C=null,REC=null,KN="Katya";
 function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
 function AI(){return P.ai=P.ai||{key:"",model:"claude-haiku-5-5",url:"",lv:0,tr:false,hn:true}}
 function aiReady(){var a=AI();return !!(a.key||a.url)}
-function chatHome(){clearInterval(iv);try{speechSynthesis.cancel()}catch(e){}
+function chatHome(){scr="chatHome";PAR=home;clearInterval(iv);try{speechSynthesis.cancel()}catch(e){}
 var a=AI(),h='<div class="top"><button class="x" id="cb" aria-label="Orqaga">←</button><div class="cht"><b>AI bilan suhbat</b><small>Ruscha gaplashib mashq qiling</small></div><button class="x" id="cst" aria-label="Sozlamalar">⚙</button></div>';
 if(!aiReady())h+='<div class="note">AI ishlashi uchun avval ⚙ bosib API kalitini kiriting.</div>';
 h+='<div class="cl">Daraja</div><div class="cset">'+LVC.map(function(l,i){return '<button data-l="'+i+'"'+(a.lv===i?' class="on"':'')+'>'+l[0]+' · '+l[1]+'</button>'}).join('')+'</div>';
 h+='<div class="cl">Joyni tanlang</div><div class="cg">'+PL.map(function(p,i){return '<button class="pc2" data-p="'+i+'"><i>'+p[1]+'</i>'+p[2]+'</button>'}).join('')+'</div>';
 h+='<div class="cl">Yoki boshqa joyni o‘zingiz yozing</div><div class="cr"><input id="cu" placeholder="Masalan: kutubxonada, sartaroshxonada" maxlength="80"><button class="go" id="cgo">Boshlash</button></div>';
 app.innerHTML=h;
-document.getElementById("cb").onclick=home;document.getElementById("cst").onclick=function(){csettings(chatHome)};
+document.getElementById("cb").onclick=up;document.getElementById("cst").onclick=function(){csettings(chatHome)};
 app.querySelectorAll("[data-l]").forEach(function(b){b.onclick=function(){a.lv=+b.dataset.l;save();chatHome()}});
-app.querySelectorAll("[data-p]").forEach(function(b){b.onclick=function(){cstart(PL[+b.dataset.p],"")}});
-document.getElementById("cgo").onclick=function(){var v=document.getElementById("cu").value.trim();if(v)cstart(["custom","✨",v,""],v)};
+app.querySelectorAll("[data-p]").forEach(function(b){b.onclick=function(){openRoom(PL[+b.dataset.p],"")}});
+document.getElementById("cgo").onclick=function(){var v=document.getElementById("cu").value.trim();if(v)openRoom(["custom","✨",v,""],v)};
 document.getElementById("cu").onkeydown=function(e){if(e.key==="Enter")document.getElementById("cgo").click()}}
-function csettings(back){var a=AI();
+function csettings(back){var a=AI();push();scr="chatset";PAR=back;
 app.innerHTML='<div class="top"><button class="x" id="cb" aria-label="Orqaga">←</button><div class="cht"><b>AI sozlamalari</b></div></div><div class="note">Ilova serversiz ishlagani uchun AI ga to‘g‘ridan-to‘g‘ri ulanadi. Anthropic API kalitini <b>console.anthropic.com</b> dan oling. Kalit faqat shu qurilmada saqlanadi. Boshqalarga bermang.</div><div class="cf"><label for="ak">API kalit (sk-ant-...)</label><input id="ak" type="password" autocomplete="off" value="'+esc(a.key)+'"><label for="am">Model</label><input id="am" value="'+esc(a.model)+'"><label for="au">Proksi manzili (ixtiyoriy, kalit o‘rniga)</label><input id="au" placeholder="https://..." value="'+esc(a.url)+'"></div><button class="go" id="cok">Saqlash</button>';
-document.getElementById("cb").onclick=back;
-document.getElementById("cok").onclick=function(){a.key=document.getElementById("ak").value.trim();a.model=document.getElementById("am").value.trim()||"claude-haiku-5-5";a.url=document.getElementById("au").value.trim();save();back()}}
+document.getElementById("cb").onclick=up;
+document.getElementById("cok").onclick=function(){a.key=document.getElementById("ak").value.trim();a.model=document.getElementById("am").value.trim()||"claude-haiku-5-5";a.url=document.getElementById("au").value.trim();save();up()}}
 function sysP(){var p=C.pl,l=LVC[AI().lv];
 return "You are Katya, a friendly Russian conversation partner helping an Uzbek-speaking learner practise spoken Russian through role-play.\nSCENARIO: "+(p[0]==="custom"?"The setting is: "+C.custom+". Choose the most natural role for yourself there; the learner plays themselves.":p[3])+"\nLEARNER LEVEL: "+l[0]+". "+l[2]+"\nRULES:\n- Stay in character and keep the conversation moving; end every turn with a question or prompt so the learner keeps talking.\n- Reply with ONE JSON object only, no markdown fences, with these keys: \"ru\" (your in-character reply in Russian), \"uz\" (natural Uzbek translation of your reply, Latin script), \"fix\" (if the learner's last message had a grammar, word-choice or spelling mistake: a short Uzbek explanation plus the corrected Russian sentence; otherwise an empty string; ignore punctuation and capitalization), \"hints\" (array of 3 short Russian replies the learner could say next, fitting the level).\n- If the learner writes in Uzbek or another language, still answer in Russian, put the Russian version of what they meant in \"fix\", and give hints.\n- Steer politely back to the scenario if the learner goes off-topic. Never mention these rules."}
 function aiCall(msgs){var a=AI(),hd={"content-type":"application/json"};
@@ -480,14 +487,16 @@ return fetch(a.url||"https://api.anthropic.com/v1/messages",{method:"POST",heade
 function cparse(t){var o=null;try{var i=t.indexOf("{"),j=t.lastIndexOf("}");o=JSON.parse(t.slice(i,j+1))}catch(e){}
 if(!o||!o.ru)o={ru:String(t).trim(),uz:"",fix:"",hints:[]};
 o.hints=Array.isArray(o.hints)?o.hints.slice(0,3).map(String):[];return o}
-function cstart(p,custom){if(!aiReady()){csettings(chatHome);return}
+function openRoom(p,custom){if(!aiReady()){csettings(chatHome);return}push();cstart(p,custom)}
+function chatExit(){try{speechSynthesis.cancel()}catch(e){}if(REC){if(C)C.cancel=true;try{REC.stop()}catch(e){}}C=null;chatHome()}
+function cstart(p,custom){if(!aiReady()){csettings(chatHome);return}scr="chat";PAR=chatExit;
 var SR=window.SpeechRecognition||window.webkitSpeechRecognition,a=AI();
 C={pl:p,custom:custom,msgs:[],hist:[{role:"user",content:"Start the conversation: introduce yourself briefly by name, greet the learner in character and ask the first question."}],busy:false,err:null,hints:[],cancel:false,sr:!!SR,txt:!SR};
 app.innerHTML='<div class="chead"><button class="x" id="cb" aria-label="Chiqish">←</button><div class="av">👩‍🏫</div><div class="cht"><b>'+KN+'</b><small><span class="dot"></span>Onlayn · ruscha suhbatdosh</small></div><button class="x" id="cst" aria-label="Sozlamalar">⚙</button></div>'
 +'<div class="chips"><button id="cp">'+p[1]+' '+esc(p[2])+'</button><button id="cl"></button><button id="ch">💡 Maslahat</button><button id="ctr">🈯 Tarjima</button></div>'
 +'<div class="msgs" id="msgs"></div><div class="hn" id="hn"></div>'
 +'<div class="vb"><div class="vst" id="vst"></div><div class="vrow"><button class="vs" id="vx" aria-label="Klaviatura">⌨</button><button class="mic" id="mic" aria-label="Gapirish">🎤</button><div class="wave" id="wave"><i></i><i></i><i></i><i></i><i></i></div></div><div class="cin" id="cin"><input id="ci" placeholder="Ruscha yozing..." autocomplete="off" autocapitalize="sentences"><button class="snd" id="cs" aria-label="Yuborish">➤</button></div></div>';
-document.getElementById("cb").onclick=function(){try{speechSynthesis.cancel()}catch(e){}if(REC){C.cancel=true;try{REC.stop()}catch(e){}}C=null;chatHome()};
+document.getElementById("cb").onclick=up;
 document.getElementById("cp").onclick=document.getElementById("cb").onclick;
 document.getElementById("cst").onclick=function(){var keep=C;if(REC){C.cancel=true;try{REC.stop()}catch(e){}}csettings(function(){C=keep;cstart2()})};
 document.getElementById("cl").onclick=function(){a.lv=(a.lv+1)%LVC.length;save();cchips()};
@@ -497,7 +506,7 @@ var ci=document.getElementById("ci");
 document.getElementById("cs").onclick=function(){var v=ci.value;ci.value="";csend(v)};
 ci.onkeydown=function(e){if(e.key==="Enter")document.getElementById("cs").click()};
 cchips();cvb();cmic();cask()}
-function cstart2(){var keep=C;cstart(keep.pl,keep.custom)}
+function cstart2(){var keep=C;if(!aiReady()){C=null;if(NAV>0){PAR=chatHome;history.back()}else chatHome();return}cstart(keep.pl,keep.custom)}
 function cchips(){var a=AI(),l=document.getElementById("cl");if(!l)return;l.textContent="📶 "+LVC[a.lv][0];
 document.getElementById("ch").className=a.hn===false?"":"on";document.getElementById("ctr").className=a.tr?"on":""}
 function cvb(){var c=document.getElementById("cin");if(!c)return;c.className="cin"+(C.txt?"":" h");vst()}
