@@ -225,7 +225,7 @@ app.querySelectorAll(".opt").forEach(function(x){x.disabled=true;if(+x.dataset.n
 G.q.shift();
 var l=LV[G.i],ans=atxt(q,l);
 if(right){G.done++;fb.className="fb show ok";fb.innerHTML='<p><strong>To‘g‘ri!</strong> '+ans+'</p>'}
-else{if(b)b.classList.add("no");G.miss++;G.q.push({n:q.n,dir:MODE==="lis"?1:1-q.dir,retry:true});fb.className="fb show no";fb.innerHTML='<p><strong>'+(b?'Xato.':'Vaqt tugadi.')+'</strong> To‘g‘ri javob: '+ans+'<br>Bu savol yana takrorlanadi.</p><button class="go" id="nx">Keyingisi</button>'}
+else{if(b)b.classList.add("no");G.miss++;var vp=MODE==="verb"||MODE==="phr",pend=vp&&G.q.some(function(x){return x.n===q.n}),again=true;if(vp){again=false;G.total--}if(again)G.q.push({n:q.n,dir:MODE==="lis"?1:1-q.dir,retry:true});fb.className="fb show no";fb.innerHTML='<p><strong>'+(b?'Xato.':'Vaqt tugadi.')+'</strong> To‘g‘ri javob: '+ans+''+(again?'<br>Bu savol yana takrorlanadi.':(pend?'<br>Bu savol keyinroq teskari tartibda keladi.':''))+'</p><button class="go" id="nx">Keyingisi</button>'}
 
 if(MODE!=="num"||q.dir===0)say(stext(q,l));
 var g=G,tm;function go(){clearTimeout(tm);if(G===g&&document.getElementById("fb")===fb)ask()}if(right){tm=setTimeout(go,400);fb.onclick=go}else{var nx=document.getElementById("nx");if(nx)nx.onclick=go;try{fb.scrollIntoView({block:"nearest",behavior:"smooth"})}catch(e){}}
@@ -395,7 +395,7 @@ function tabs(){var T=[["num","🔢 Raqamlar"],["verb","🗣 Fe‘llar"],["phr",
 function vstart(l){if(l.ty)return gstart(l);
 if(l.conj){var all=[];tp(l).forEach(function(v){for(var p=0;p<6;p++)all.push(v*6+p)});return shuf(all).slice(0,l.c).map(function(n){return{n:n,dir:0}})}
 var base=l.all?shuf(l.items).slice(0,l.c):shuf(tp(l)),L=base.length,r=[];
-for(var j=0;j<l.c;j++)r.push({n:base[j%L],dir:l.all?(Math.random()<.5?0:1):Math.floor(j/L)%2});
+var cc=(l.all||(MODE!=="verb"&&MODE!=="phr"))?l.c:Math.min(l.c,2*L);for(var j=0;j<cc;j++)r.push({n:base[j%L],dir:l.all?(Math.random()<.5?0:1):Math.floor(j/L)%2});
 return r}
 function sim(a,b){var p=0;while(p<a.length&&p<b.length&&a[p].toLowerCase()===b[p].toLowerCase())p++;var s=0;while(s<a.length&&s<b.length&&a[a.length-1-s]===b[b.length-1-s])s++;return p*2+s+(Math.abs(a.length-b.length)<=2?1:0)}
 function tp(l){if(!l.tier||l.all||!l.items)return l.items;var th=LV.filter(function(x){return x.tier===0}),pool=[],seen={};
