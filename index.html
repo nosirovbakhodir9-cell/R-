@@ -145,7 +145,7 @@ function home(){
 scr="home";PAR=null;clearInterval(iv);
 var h=tabs()+'<div class="ver">Versiya '+VER+'</div><h1>'+({num:"Числа",verb:"Глаголы",phr:"Фразы",gen:"Падежи",pro:"Местоимения",cmb:"Словосочетания",lis:"Аудирование"})[MODE]+'</h1><p class="sub">'+({num:"Rus raqamlarini",verb:"Rus fe‘llarini",phr:"Kundalik gaplarni",gen:"Rus tilida padejlarni",pro:"Rus olmoshlarini",lis:"Rus raqamlarini faqat eshitib",cmb:"Rus so‘z birikmalarini"})[MODE]+' '+LV.length+' bosqichda o‘rganing. Xato qilgan yoki ulgurmagan savollaringiz qayta so‘raladi.</p>'+rank()+overall()+'<button class="tg'+(P.timer?'':' off')+'" id="tg" aria-label="Taymer">⏱</button><button class="tg" id="sg" aria-label="Ovoz">'+(P.sound===false?'🔇':'🔊')+'</button>'+stPill()+'<div class="stinfo" id="stinfo" hidden></div>';
 LV.forEach(function(l,i){var open=i<S().unlocked;
-h+='<button class="lv" data-i="'+i+'"'+(open?'':' disabled')+'><span class="badge">'+(open?(i+1):'🔒')+'</span><span><b>'+l.n+'<em class="cf">'+CF[i]+'</em></b><small>'+l.d+'<i>'+l.c+' savol · '+l.k+' variant'+((MODE==="num"&&l.tier)||MODE==="lis"?' · 🎧':'')+(P.timer?' · '+l.t+' soniya':'')+'</i></small></span><span class="stars">'+stars(i)+(S().acc&&S().acc[i]!=null?'<small class="pc">'+S().acc[i]+'% to‘g‘ri</small>':'')+'</span></button>'});
+h+='<button class="lv" data-i="'+i+'"'+(open?'':' disabled')+'><span class="badge">'+(open?(i+1):'🔒')+'</span><span><b>'+l.n+'<em class="cf">'+CF[i]+'</em></b><small>'+l.d+'<i>'+l.c+' savol · '+l.k+' variant'+(MODE==="lis"?' · 🎧':'')+(P.timer?' · '+l.t+' soniya':'')+'</i></small></span><span class="stars">'+stars(i)+(S().acc&&S().acc[i]!=null?'<small class="pc">'+S().acc[i]+'% to‘g‘ri</small>':'')+'</span></button>'});
 app.innerHTML=h;
 app.querySelectorAll(".tab").forEach(function(b){b.onclick=function(){setMode(b.dataset.m);home()}});
 document.getElementById("tg").onclick=function(){P.timer=!P.timer;save();home()};
@@ -384,7 +384,7 @@ if(n>=30&&n<=90&&n%10===0)r.push(n/10+10);
 for(var i=0;i<s.length-1;i++){var a=s.split(""),t=a[i];a[i]=a[i+1];a[i+1]=t;var v=+a.join("");if(v!==n&&a[0]!=="0")r.push(v)}
 for(var j=0;j<s.length;j++){[1,-1].forEach(function(d){var dd=+s[j]+d;if(dd>=0&&dd<=9){var a=s.split("");a[j]=dd;var v=+a.join("");if(a[0]!=="0"&&v!==n)r.push(v)}})}
 return r}
-function lis(q,l){return q.dir===1&&typeof speechSynthesis!=="undefined"&&(!!l.lis||(!!l.tier&&P.sound!==false))}
+function lis(q,l){return q.dir===1&&typeof speechSynthesis!=="undefined"&&!!l.lis}
 function isn(){return MODE==="num"||MODE==="lis"}
 function vtxt(id,q,l){if(l.ty)return gtxt(id,l,q);if(l.conj)return form(Math.floor(id/6),id%6);return DB[id][q.dir===0?1:0]}
 function otxt(x,q,l){return isn()?(q.dir===0?ru(x):fmt(x)):vtxt(x,q,l)}
